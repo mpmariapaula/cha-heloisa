@@ -1,0 +1,81 @@
+diff --git a/src/AdminApp.tsx b/src/AdminApp.tsx
+index dc3dbc1..df63c8f 100644
+--- a/src/AdminApp.tsx
++++ b/src/AdminApp.tsx
+@@ -25,6 +25,7 @@
+   import { getGuests } from "./services/guestsService";
+   import { getDiapers } from "./services/diapersService";
+   import { getGifts } from "./services/giftsService";
++  import { supabase } from "./lib/supabase";
+ 
+   export default function AdminApp() {
+     const [loggedIn, setLoggedIn] = useState(false);
+@@ -71,11 +72,20 @@ useEffect(() => {
+ 
+     if (!loggedIn) return <AdminLogin onLogin={() => setLoggedIn(true)} />;
+ 
++    async function handleLogout() {
++      const { error } = await supabase.auth.signOut();
++      if (error) {
++        alert("Não foi possível sair. Tente novamente.");
++        return;
++      }
++      setLoggedIn(false);
++    }
++
+     const pageTitle = NAV_ITEMS.find((n) => n.page === page)?.label || "";
+ 
+     return (
+       <div style={{ background: "#fbf7f8", minHeight: "100svh" }}>
+-        <Sidebar active={page} setPage={setPage} onLogout={() => setLoggedIn(false)} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} />
++        <Sidebar active={page} setPage={setPage} onLogout={handleLogout} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} />
+ 
+         {/* Main content */}
+         <div className="md:ml-[220px]" style={{ padding: "0" }}>
+diff --git a/src/App.tsx b/src/App.tsx
+index 82f11b7..0fbce48 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -1,7 +1,15 @@
++import { useEffect, useState } from "react";
+ import PublicSite from "./PublicSite";
+ import AdminApp from "./AdminApp";
+ 
+ export default function App() {
+-  const isAdmin = window.location.pathname.startsWith("/admin");
+-  return isAdmin ? <AdminApp /> : <PublicSite />;
++  const [hash, setHash] = useState(window.location.hash);
++
++  useEffect(() => {
++    const onHashChange = () => setHash(window.location.hash);
++    window.addEventListener("hashchange", onHashChange);
++    return () => window.removeEventListener("hashchange", onHashChange);
++  }, []);
++
++  return hash === "#admin" ? <AdminApp /> : <PublicSite />;
+ }
+diff --git a/src/PublicSiteSections/GiftsSection.tsx b/src/PublicSiteSections/GiftsSection.tsx
+index 868bf10..cca3404 100644
+--- a/src/PublicSiteSections/GiftsSection.tsx
++++ b/src/PublicSiteSections/GiftsSection.tsx
+@@ -213,7 +213,6 @@ export function GiftsSection() {
+           categoria: item.categoria,
+           descricao: item.descricao,
+           img: item.imagem_url || "",
+-          img:"",
+           qtdTotal: item.qtd_total,
+           qtdDisponivel: item.qtd_disponivel,
+           linkProduto: item.link_produto || undefined,
+diff --git a/src/admin/Sidebar.tsx b/src/admin/Sidebar.tsx
+index 46172d9..9b05b29 100644
+--- a/src/admin/Sidebar.tsx
++++ b/src/admin/Sidebar.tsx
+@@ -24,7 +24,7 @@ export function Sidebar({ active, setPage, onLogout, mobileOpen, setMobileOpen }
+           })}
+         </nav>
+         <div style={{ padding: "16px 12px", borderTop: "1px solid #f2e8ed" }}>
+-          <a href="/" target="_blank" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: "0.8rem", color: "#917b86", textDecoration: "none", borderRadius: 8, marginBottom: 4 }} className="hover:bg-pink-50">
++          <a href={import.meta.env.BASE_URL} target="_blank" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: "0.8rem", color: "#917b86", textDecoration: "none", borderRadius: 8, marginBottom: 4 }} className="hover:bg-pink-50">
+             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+             Ver convite
+           </a>
