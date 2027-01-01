@@ -24,7 +24,7 @@ export function Sidebar({ active, setPage, onLogout, mobileOpen, setMobileOpen }
           })}
         </nav>
         <div style={{ padding: "16px 12px", borderTop: "1px solid #f2e8ed" }}>
-          <a href="/" target="_blank" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: "0.8rem", color: "#917b86", textDecoration: "none", borderRadius: 8, marginBottom: 4 }} className="hover:bg-pink-50">
+          <a href={import.meta.env.BASE_URL} target="_blank" style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: "0.8rem", color: "#917b86", textDecoration: "none", borderRadius: 8, marginBottom: 4 }} className="hover:bg-pink-50">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
             Ver convite
           </a>

@@ -213,7 +213,6 @@ export function GiftsSection() {
           categoria: item.categoria,
           descricao: item.descricao,
           img: item.imagem_url || "",
-          img:"",
           qtdTotal: item.qtd_total,
           qtdDisponivel: item.qtd_disponivel,
           linkProduto: item.link_produto || undefined,
