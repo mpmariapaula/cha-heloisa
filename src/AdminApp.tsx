@@ -25,6 +25,7 @@
   import { getGuests } from "./services/guestsService";
   import { getDiapers } from "./services/diapersService";
   import { getGifts } from "./services/giftsService";
+  import { supabase } from "./lib/supabase";
 
   export default function AdminApp() {
     const [loggedIn, setLoggedIn] = useState(false);
@@ -71,11 +72,20 @@ useEffect(() => {
 
     if (!loggedIn) return <AdminLogin onLogin={() => setLoggedIn(true)} />;
 
+    async function handleLogout() {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        alert("Não foi possível sair. Tente novamente.");
+        return;
+      }
+      setLoggedIn(false);
+    }
+
     const pageTitle = NAV_ITEMS.find((n) => n.page === page)?.label || "";
 
     return (
       <div style={{ background: "#fbf7f8", minHeight: "100svh" }}>
-        <Sidebar active={page} setPage={setPage} onLogout={() => setLoggedIn(false)} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} />
+        <Sidebar active={page} setPage={setPage} onLogout={handleLogout} mobileOpen={mobileMenuOpen} setMobileOpen={setMobileMenuOpen} />
 
         {/* Main content */}
         <div className="md:ml-[220px]" style={{ padding: "0" }}>
